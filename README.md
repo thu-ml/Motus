@@ -60,6 +60,7 @@
 - [2025-12-26] **MultiLeRobotDataset format support**
 - [2025-12-27] **RoboTwin raw dataset conversion**
 - [2025-12-27] **Three-view image concatenation scripts**
+- [2026-10-09] **Intel XPU (Intel GPU) inference support**
 
 We welcome community members to help maintain and extend Motus. Welcome to join the Motus community and contribute together!
 
@@ -70,6 +71,15 @@ We welcome community members to help maintain and extend Motus. Welcome to join 
 | Inference (with pre-encoded T5) | > 24 GB | RTX 5090 |
 | Inference (without pre-encoded T5) | ~ 41 GB | A100 (40GB) / A100 (80GB) / H100 / B200 |
 | Training | > 80 GB | A100 (80GB) / H100 / B200 |
+
+**Supported devices:**
+
+| Device | Inference | Training | Attention Backend |
+|--------|-----------|----------|-------------------|
+| NVIDIA GPU (CUDA) | ✅ | ✅ | FlashAttention |
+| Intel GPU (XPU) | ✅ (single device) | - | PyTorch SDPA |
+
+Intel XPU requires a compatible Intel GPU driver and Level Zero runtime, and the user must have access to the `render` and `video` groups. The real-world inference example selects the device automatically (CUDA → XPU → CPU) or explicitly via `--device {cuda,xpu,cpu}`.
 
 ## Installation
 
@@ -94,6 +104,15 @@ pip install -r requirements.txt
 # (Optinal) Install lerobot dependencies
 pip install --no-deps lerobot==0.3.2
 pip install -r requirements/lerobot.txt
+```
+
+**Intel XPU (Intel GPU):** install the XPU-enabled PyTorch wheels instead of the CUDA wheels and skip `flash-attn` (XPU uses PyTorch scaled dot-product attention):
+```bash
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/xpu
+pip install -r requirements.txt
+
+# Verify the Intel GPU is visible
+python -c "import torch; print(torch.xpu.is_available(), torch.xpu.device_count())"
 ```
 
 ## Model Checkpoints
@@ -153,6 +172,7 @@ Motus supports three types of datasets with specific directory structures for op
 
 - **RoboTwin 2.0**: [Evaluation Setup](inference/robotwin/Motus/README.md)
 - **Real-World**: Minimal inference without robot environment
+- **Intel XPU**: Pass `--device xpu` to the real-world inference example — see [Intel XPU inference](INFERENCE.md#2-real-world-inference-no-environment)
 
 ## Training
 

@@ -35,7 +35,7 @@ Two inference modes are supported:
 
 | Requirement | Details |
 |-------------|---------|
-| **Motus Checkpoint** | Directory containing `mp_rank_00_model_states.pt` |
+| **Motus Checkpoint** | Directory containing `mp_rank_00_model_states.pt` fine-tuned for the robot specified by `--model_config` |
 | **WAN Path** | Path to WAN models (for T5 encoder and VAE) |
 | **Input Image** | **Multi-camera concatenated image** (see preprocessing step below) |
 | **Instruction** | Text instruction describing the task |
@@ -59,6 +59,9 @@ Two inference modes are supported:
 ---
 
 ## Usage
+
+Replace `/path/to/ac_one_checkpoint` with your [Stage 3 fine-tuned](../../../TRAINING.md) AC-One checkpoint directory.
+The Stage 2 checkpoint in `pretrained_models/Motus` uses a different action encoder. Loading it with `ac_one.yaml` causes a positional embedding size mismatch.
 
 ### Step 0: Image Preprocessing (Required)
 
@@ -96,7 +99,7 @@ python inference/real_world/Motus/encode_t5_instruction.py \
 ```bash
 python inference/real_world/Motus/inference_example.py \
   --model_config inference/real_world/Motus/utils/ac_one.yaml \
-  --ckpt_dir pretrained_models/Motus \
+  --ckpt_dir /path/to/ac_one_checkpoint \
   --wan_path pretrained_models \
   --image examples/first_frame.png \
   --instruction "Pour water from kettle to flowers" \
@@ -111,7 +114,7 @@ This mode uses ~41GB VRAM and requires A100 (40GB) or larger.
 ```bash
 python inference/real_world/Motus/inference_example.py \
   --model_config inference/real_world/Motus/utils/ac_one.yaml \
-  --ckpt_dir pretrained_models/Motus \
+  --ckpt_dir /path/to/ac_one_checkpoint \
   --wan_path pretrained_models \
   --image examples/first_frame.png \
   --instruction "Pour water from kettle to flowers" \
@@ -142,7 +145,6 @@ First 3 actions:
 
 ## Notes
 
-- `--ckpt_dir` should point to the Motus checkpoint directory (containing `mp_rank_00_model_states.pt`)
 - `--wan_path` is the base path for WAN models, used to locate T5 weights and VAE
 - The `--instruction` argument is always required (for VLM processing even when using pre-encoded T5)
 - For batch processing multiple instructions, pre-encode all T5 embeddings first to avoid repeated model loading

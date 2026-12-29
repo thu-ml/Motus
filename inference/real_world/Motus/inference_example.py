@@ -195,17 +195,18 @@ def create_motus_from_yaml(config_dict: Dict[str, Any], device: torch.device) ->
 
 
 def load_checkpoint_into_model(model: Motus, ckpt_path: str) -> None:
-    try:
-        model.load_checkpoint(ckpt_path, strict=False)
-        print(f"Loaded Motus checkpoint from {ckpt_path}")
-    except Exception as e:
-        print(f"WARNING: failed to load checkpoint: {e}")
+    model.load_checkpoint(ckpt_path, strict=False)
+    print(f"Loaded Motus checkpoint from {ckpt_path}")
 
 
 def main():
     parser = argparse.ArgumentParser(description="Real-World Motus inference sample (no env)")
     parser.add_argument("--model_config", required=True, help="Path to real-world YAML (e.g., inference/real_world/Motus/utils/aloha_agilex_2.yml)")
-    parser.add_argument("--ckpt_dir", required=True, help="Path to checkpoint directory (contains mp_rank_00_model_states.pt or state dir)")
+    parser.add_argument(
+        "--ckpt_dir",
+        required=True,
+        help="Directory containing mp_rank_00_model_states.pt fine-tuned for the selected robot configuration",
+    )
     parser.add_argument("--wan_path", required=True, help="Base path to WAN models (to find T5 and VAE)")
     parser.add_argument("--image", required=True, help="Path to input image")
     parser.add_argument("--instruction", required=True, help="Instruction text")
